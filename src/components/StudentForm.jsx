@@ -1,140 +1,110 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-function StudentForm({ onAjouter, etudiantAModifier, onModifierEtudiant, onAnnulerModification }) {
-  const [nom, setNom] = useState(etudiantAModifier?.nom || '');
-  const [prenom, setPrenom] = useState(etudiantAModifier?.prenom || '');
-  const [email, setEmail] = useState(etudiantAModifier?.email || '');
-  const [telephone, setTelephone] = useState(etudiantAModifier?.telephone || '');
-  const [filiere, setFiliere] = useState(etudiantAModifier?.filiere || '');
-  const [anneeEtude, setAnneeEtude] = useState(etudiantAModifier?.anneeEtude || '');
-  const [groupe, setGroupe] = useState(etudiantAModifier?.groupe || '');
-  const [ville, setVille] = useState(etudiantAModifier?.ville || '');
-  const [image, setImage] = useState(etudiantAModifier?.image || '');
+const emptyForm = {
+  prenom: "",
+  nom: "",
+  email: "",
+  telephone: "",
+  filiere: "Génie Logiciel et Systèmes d'Information",
+  anneeEtude: "2ème année",
+  groupe: "",
+  ville: "",
+  image: "",
+};
 
-  function resetForm() {
-    setNom('');
-    setPrenom('');
-    setEmail('');
-    setTelephone('');
-    setFiliere('');
-    setAnneeEtude('');
-    setGroupe('');
-    setVille('');
-    setImage('');
+function StudentForm({
+  onAjouter,
+  etudiantAModifier,
+  onModifierEtudiant,
+  onAnnulerModification,
+}) {
+  const [form, setForm] = useState(
+    etudiantAModifier ? { ...emptyForm, ...etudiantAModifier } : emptyForm
+  );
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
   function handleSubmit(e) {
     e.preventDefault();
-
-    const donneesEtudiant = {
-      nom,
-      prenom,
-      email,
-      telephone,
-      filiere,
-      anneeEtude,
-      groupe,
-      ville,
-      image,
-    };
+    if (!form.prenom.trim() || !form.nom.trim()) return;
 
     if (etudiantAModifier) {
-      onModifierEtudiant({
-        ...etudiantAModifier,
-        ...donneesEtudiant,
-      });
+      onModifierEtudiant(form);
     } else {
-      onAjouter(donneesEtudiant);
-      resetForm();
+      onAjouter(form);
+      setForm(emptyForm);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>
-        {etudiantAModifier ? "Modifier l'étudiant" : 'Ajouter un étudiant'}
-      </h2>
+    <form onSubmit={handleSubmit} className="student-form">
+      <h3>{etudiantAModifier ? "Modifier l'étudiant" : "Ajouter un étudiant"}</h3>
 
-      <label>Nom :</label>
       <input
-        type="text"
-        value={nom}
-        onChange={(e) => setNom(e.target.value)}
+        name="prenom"
+        placeholder="Prénom"
+        value={form.prenom}
+        onChange={handleChange}
         required
       />
-
-      <label>Prénom :</label>
       <input
-        type="text"
-        value={prenom}
-        onChange={(e) => setPrenom(e.target.value)}
+        name="nom"
+        placeholder="Nom"
+        value={form.nom}
+        onChange={handleChange}
         required
       />
-
-      <label>Email :</label>
       <input
+        name="email"
         type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        placeholder="Email"
+        value={form.email}
+        onChange={handleChange}
       />
-
-      <label>Téléphone :</label>
       <input
-        type="tel"
-        value={telephone}
-        onChange={(e) => setTelephone(e.target.value)}
+        name="telephone"
+        placeholder="Téléphone"
+        value={form.telephone}
+        onChange={handleChange}
       />
-
-      <label>Filière :</label>
-      <select value={filiere} onChange={(e) => setFiliere(e.target.value)}>
-        <option value="">Choisir une filière</option>
-        <option value="Génie Logiciel et Systèmes d'Information">GLSI</option>
-        <option value="DSI">DSI</option>
-        <option value="RSI">RSI</option>
-      </select>
-
-      <label>Année d'étude :</label>
       <input
-        type="text"
-        value={anneeEtude}
-        onChange={(e) => setAnneeEtude(e.target.value)}
+        name="filiere"
+        placeholder="Filière"
+        value={form.filiere}
+        onChange={handleChange}
       />
-
-      <label>Groupe :</label>
       <input
-        type="text"
-        value={groupe}
-        onChange={(e) => setGroupe(e.target.value)}
+        name="anneeEtude"
+        placeholder="Année d'étude"
+        value={form.anneeEtude}
+        onChange={handleChange}
       />
-
-      <label>Ville :</label>
       <input
-        type="text"
-        value={ville}
-        onChange={(e) => setVille(e.target.value)}
+        name="groupe"
+        placeholder="Groupe (ex: GLSI 2)"
+        value={form.groupe}
+        onChange={handleChange}
       />
-
-      <label>Image :</label>
       <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          const fichier = e.target.files?.[0];
-          if (fichier) {
-            setImage(URL.createObjectURL(fichier));
-          }
-        }}
+        name="ville"
+        placeholder="Ville"
+        value={form.ville}
+        onChange={handleChange}
       />
 
-      <button type="submit" className="btn-submit">
-        {etudiantAModifier ? 'Modifier' : 'Ajouter'}
-      </button>
-
-      {etudiantAModifier && (
-        <button type="button" onClick={onAnnulerModification}>
-          Annuler
+      <div>
+        <button type="submit">
+          {etudiantAModifier ? "Enregistrer" : "Ajouter"}
         </button>
-      )}
+        {(etudiantAModifier || onAnnulerModification) && (
+          <button type="button" onClick={onAnnulerModification}>
+            Annuler
+          </button>
+        )}
+      </div>
     </form>
   );
 }

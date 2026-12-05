@@ -1,0 +1,31 @@
+nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 32px;
+  background-color: #022c71;
+}
+
+.nav,
+.nav-left,
+.nav-right {
+  color: #f8fafc;
+  text-decoration: none;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav:hover,
+.nav-left:hover,
+.nav-right:hover {
+  background-color: #0547b1;
+  color: #fb1414;
+}
+
+.nav-right {
+  margin-left: auto;
+}
